@@ -1,0 +1,482 @@
+// many small objects, to be interrupted mid-run
+namespace urn:dev:test:big
+
+key o1 = "o1"
+ensure o1 {
+  "@type": "Bulk",
+  "n": 1
+}
+
+key o2 = "o2"
+ensure o2 {
+  "@type": "Bulk",
+  "n": 2
+}
+
+key o3 = "o3"
+ensure o3 {
+  "@type": "Bulk",
+  "n": 3
+}
+
+key o4 = "o4"
+ensure o4 {
+  "@type": "Bulk",
+  "n": 4
+}
+
+key o5 = "o5"
+ensure o5 {
+  "@type": "Bulk",
+  "n": 5
+}
+
+key o6 = "o6"
+ensure o6 {
+  "@type": "Bulk",
+  "n": 6
+}
+
+key o7 = "o7"
+ensure o7 {
+  "@type": "Bulk",
+  "n": 7
+}
+
+key o8 = "o8"
+ensure o8 {
+  "@type": "Bulk",
+  "n": 8
+}
+
+key o9 = "o9"
+ensure o9 {
+  "@type": "Bulk",
+  "n": 9
+}
+
+key o10 = "o10"
+ensure o10 {
+  "@type": "Bulk",
+  "n": 10
+}
+
+key o11 = "o11"
+ensure o11 {
+  "@type": "Bulk",
+  "n": 11
+}
+
+key o12 = "o12"
+ensure o12 {
+  "@type": "Bulk",
+  "n": 12
+}
+
+key o13 = "o13"
+ensure o13 {
+  "@type": "Bulk",
+  "n": 13
+}
+
+key o14 = "o14"
+ensure o14 {
+  "@type": "Bulk",
+  "n": 14
+}
+
+key o15 = "o15"
+ensure o15 {
+  "@type": "Bulk",
+  "n": 15
+}
+
+key o16 = "o16"
+ensure o16 {
+  "@type": "Bulk",
+  "n": 16
+}
+
+key o17 = "o17"
+ensure o17 {
+  "@type": "Bulk",
+  "n": 17
+}
+
+key o18 = "o18"
+ensure o18 {
+  "@type": "Bulk",
+  "n": 18
+}
+
+key o19 = "o19"
+ensure o19 {
+  "@type": "Bulk",
+  "n": 19
+}
+
+key o20 = "o20"
+ensure o20 {
+  "@type": "Bulk",
+  "n": 20
+}
+
+key o21 = "o21"
+ensure o21 {
+  "@type": "Bulk",
+  "n": 21
+}
+
+key o22 = "o22"
+ensure o22 {
+  "@type": "Bulk",
+  "n": 22
+}
+
+key o23 = "o23"
+ensure o23 {
+  "@type": "Bulk",
+  "n": 23
+}
+
+key o24 = "o24"
+ensure o24 {
+  "@type": "Bulk",
+  "n": 24
+}
+
+key o25 = "o25"
+ensure o25 {
+  "@type": "Bulk",
+  "n": 25
+}
+
+key o26 = "o26"
+ensure o26 {
+  "@type": "Bulk",
+  "n": 26
+}
+
+key o27 = "o27"
+ensure o27 {
+  "@type": "Bulk",
+  "n": 27
+}
+
+key o28 = "o28"
+ensure o28 {
+  "@type": "Bulk",
+  "n": 28
+}
+
+key o29 = "o29"
+ensure o29 {
+  "@type": "Bulk",
+  "n": 29
+}
+
+key o30 = "o30"
+ensure o30 {
+  "@type": "Bulk",
+  "n": 30
+}
+
+key o31 = "o31"
+ensure o31 {
+  "@type": "Bulk",
+  "n": 31
+}
+
+key o32 = "o32"
+ensure o32 {
+  "@type": "Bulk",
+  "n": 32
+}
+
+key o33 = "o33"
+ensure o33 {
+  "@type": "Bulk",
+  "n": 33
+}
+
+key o34 = "o34"
+ensure o34 {
+  "@type": "Bulk",
+  "n": 34
+}
+
+key o35 = "o35"
+ensure o35 {
+  "@type": "Bulk",
+  "n": 35
+}
+
+key o36 = "o36"
+ensure o36 {
+  "@type": "Bulk",
+  "n": 36
+}
+
+key o37 = "o37"
+ensure o37 {
+  "@type": "Bulk",
+  "n": 37
+}
+
+key o38 = "o38"
+ensure o38 {
+  "@type": "Bulk",
+  "n": 38
+}
+
+key o39 = "o39"
+ensure o39 {
+  "@type": "Bulk",
+  "n": 39
+}
+
+key o40 = "o40"
+ensure o40 {
+  "@type": "Bulk",
+  "n": 40
+}
+
+key o41 = "o41"
+ensure o41 {
+  "@type": "Bulk",
+  "n": 41
+}
+
+key o42 = "o42"
+ensure o42 {
+  "@type": "Bulk",
+  "n": 42
+}
+
+key o43 = "o43"
+ensure o43 {
+  "@type": "Bulk",
+  "n": 43
+}
+
+key o44 = "o44"
+ensure o44 {
+  "@type": "Bulk",
+  "n": 44
+}
+
+key o45 = "o45"
+ensure o45 {
+  "@type": "Bulk",
+  "n": 45
+}
+
+key o46 = "o46"
+ensure o46 {
+  "@type": "Bulk",
+  "n": 46
+}
+
+key o47 = "o47"
+ensure o47 {
+  "@type": "Bulk",
+  "n": 47
+}
+
+key o48 = "o48"
+ensure o48 {
+  "@type": "Bulk",
+  "n": 48
+}
+
+key o49 = "o49"
+ensure o49 {
+  "@type": "Bulk",
+  "n": 49
+}
+
+key o50 = "o50"
+ensure o50 {
+  "@type": "Bulk",
+  "n": 50
+}
+
+key o51 = "o51"
+ensure o51 {
+  "@type": "Bulk",
+  "n": 51
+}
+
+key o52 = "o52"
+ensure o52 {
+  "@type": "Bulk",
+  "n": 52
+}
+
+key o53 = "o53"
+ensure o53 {
+  "@type": "Bulk",
+  "n": 53
+}
+
+key o54 = "o54"
+ensure o54 {
+  "@type": "Bulk",
+  "n": 54
+}
+
+key o55 = "o55"
+ensure o55 {
+  "@type": "Bulk",
+  "n": 55
+}
+
+key o56 = "o56"
+ensure o56 {
+  "@type": "Bulk",
+  "n": 56
+}
+
+key o57 = "o57"
+ensure o57 {
+  "@type": "Bulk",
+  "n": 57
+}
+
+key o58 = "o58"
+ensure o58 {
+  "@type": "Bulk",
+  "n": 58
+}
+
+key o59 = "o59"
+ensure o59 {
+  "@type": "Bulk",
+  "n": 59
+}
+
+key o60 = "o60"
+ensure o60 {
+  "@type": "Bulk",
+  "n": 60
+}
+
+key o61 = "o61"
+ensure o61 {
+  "@type": "Bulk",
+  "n": 61
+}
+
+key o62 = "o62"
+ensure o62 {
+  "@type": "Bulk",
+  "n": 62
+}
+
+key o63 = "o63"
+ensure o63 {
+  "@type": "Bulk",
+  "n": 63
+}
+
+key o64 = "o64"
+ensure o64 {
+  "@type": "Bulk",
+  "n": 64
+}
+
+key o65 = "o65"
+ensure o65 {
+  "@type": "Bulk",
+  "n": 65
+}
+
+key o66 = "o66"
+ensure o66 {
+  "@type": "Bulk",
+  "n": 66
+}
+
+key o67 = "o67"
+ensure o67 {
+  "@type": "Bulk",
+  "n": 67
+}
+
+key o68 = "o68"
+ensure o68 {
+  "@type": "Bulk",
+  "n": 68
+}
+
+key o69 = "o69"
+ensure o69 {
+  "@type": "Bulk",
+  "n": 69
+}
+
+key o70 = "o70"
+ensure o70 {
+  "@type": "Bulk",
+  "n": 70
+}
+
+key o71 = "o71"
+ensure o71 {
+  "@type": "Bulk",
+  "n": 71
+}
+
+key o72 = "o72"
+ensure o72 {
+  "@type": "Bulk",
+  "n": 72
+}
+
+key o73 = "o73"
+ensure o73 {
+  "@type": "Bulk",
+  "n": 73
+}
+
+key o74 = "o74"
+ensure o74 {
+  "@type": "Bulk",
+  "n": 74
+}
+
+key o75 = "o75"
+ensure o75 {
+  "@type": "Bulk",
+  "n": 75
+}
+
+key o76 = "o76"
+ensure o76 {
+  "@type": "Bulk",
+  "n": 76
+}
+
+key o77 = "o77"
+ensure o77 {
+  "@type": "Bulk",
+  "n": 77
+}
+
+key o78 = "o78"
+ensure o78 {
+  "@type": "Bulk",
+  "n": 78
+}
+
+key o79 = "o79"
+ensure o79 {
+  "@type": "Bulk",
+  "n": 79
+}
+
+key o80 = "o80"
+ensure o80 {
+  "@type": "Bulk",
+  "n": 80
+}

@@ -1,0 +1,11 @@
+{
+  "name": "proteus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deploys .proteus scripts into a Morpheus server",
+  "bin": { "proteus": "./proteus.js" },
+  "scripts": {
+    "deploy": "node proteus.js my.proteus http://127.0.0.1:5010 --key=dev-key-123"
+  }
+}

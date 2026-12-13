@@ -1,0 +1,233 @@
+// Air-cargo shipment with a compliance gate and a watchdog.
+// Deploy with:  node proteus.js ac-lifecycle.proteus http://127.0.0.1:5010 --key=dev-key-123
+//
+// Objects: shipment, one leg, the handling agent, a customs declaration,
+// a watchdog that ticks, and the journal.
+// Events:  Tendered, Accepted, Departed, Arrived, Delivered, Cleared,
+//          TempExcursion, SLABreach, Alert.
+
+define shipmentId = "urn:dev:ac:shipment:074-8811"
+define legId      = "urn:dev:ac:leg:KL1234"
+define agentId    = "urn:dev:ac:agent:kl"
+define customsId  = "urn:dev:ac:customs:8811"
+define watchdogId = "urn:dev:ac:watchdog"
+define ledgerId   = "urn:dev:ac:ledger"
+
+create shipmentId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Shipment",
+  "title": "AWB 074-8811 2233",
+  "grossWeight": 412,
+  "step": "booked",
+  "lifecycle": ["booked", "tendered", "accepted", "departed", "arrived", "delivered"],
+  "history": [],
+  "customsCleared": false,
+  "slaBreached": false,
+  "excursions": 0,
+  "blockedReason": null
+}
+
+create legId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Leg",
+  "flight": "KL1234",
+  "departure": "AMS",
+  "arrival": "JFK",
+  "uld": "AKE12345KL"
+}
+
+create agentId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "HandlingAgent",
+  "title": "KLM Cargo handling",
+  "ratePerKg": 0.12,
+  "cost": 0,
+  "events": 0
+}
+
+create customsId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "CustomsDeclaration",
+  "title": "Declaration 8811",
+  "status": "pending"
+}
+
+create watchdogId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Watchdog",
+  "title": "Departure watchdog",
+  "windowTicks": 45,
+  "ticks": 0,
+  "startedAt": null,
+  "fired": false,
+  "_private": { "schedule": { "interval": "2s" } }
+}
+
+create ledgerId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Ledger",
+  "title": "Event journal",
+  "entries": []
+}
+
+link shipmentId.carriedBy -> agentId
+link shipmentId.legs -> legId
+link shipmentId.declaration -> customsId
+link legId.shipment -> shipmentId
+link customsId.shipment -> shipmentId
+
+link watchdogId.watches -> shipmentId
+
+hook shipmentId.onEvent: python
+def run(obj, params, save, load, delete):
+    ev = params.get("eventType")
+    body = params.get("payload", {})
+    at = body.get("at") or "now"
+    hist = obj.get("history", [])
+    step = obj.get("step", "booked")
+
+    def note(kind, text, ok):
+        hist.append({"event": ev, "step": obj.get("step"), "at": at, "ok": ok, "note": text})
+        obj["history"] = hist
+
+    def refuse(text):
+        obj["blockedReason"] = text
+        note("refused", text, False)
+        save(obj)
+        return {"accepted": False, "reason": text,
+                "trigger_event": {"eventType": "Alert",
+                                  "payload": {"shipment": obj["@id"], "reason": text}}}
+
+    if ev == "Cleared":
+        obj["customsCleared"] = True
+        note("cleared", "customs released the shipment", True)
+        save(obj)
+        return {"accepted": True}
+
+    if ev == "SLABreach":
+        obj["slaBreached"] = True
+        note("breach", "departure window passed", True)
+        save(obj)
+        return {"accepted": True}
+
+    if ev == "TempExcursion":
+        obj["excursions"] = obj.get("excursions", 0) + 1
+        note("excursion", body.get("reason") or "temperature out of range", True)
+        save(obj)
+        return {"accepted": True,
+                "trigger_event": {"eventType": "Alert",
+                                  "payload": {"shipment": obj["@id"],
+                                              "reason": "temperature excursion"}}}
+
+    moves = {"Tendered": ("booked", "tendered"),
+             "Accepted": ("tendered", "accepted"),
+             "Departed": ("accepted", "departed"),
+             "Arrived": ("departed", "arrived")}
+
+    if ev in moves:
+        expected, becomes = moves[ev]
+        if step != expected:
+            return refuse(ev + " refused: shipment is " + step + ", expected " + expected)
+        obj["step"] = becomes
+        obj["blockedReason"] = None
+        note("moved", "to " + becomes, True)
+        save(obj)
+        return {"accepted": True, "step": becomes}
+
+    if ev == "Delivered":
+        if step != "arrived":
+            return refuse("Delivered refused: shipment is " + step)
+        if not obj.get("customsCleared"):
+            return refuse("Delivered refused: customs has not cleared it")
+        obj["step"] = "delivered"
+        note("moved", "to delivered", True)
+        save(obj)
+        return {"accepted": True, "step": "delivered"}
+
+    return {"accepted": False, "note": "no rule for " + str(ev)}
+
+hook customsId.onEvent: python
+def run(obj, params, save, load, delete):
+    if params.get("eventType") != "Departed":
+        return {}
+    if obj.get("status") == "cleared":
+        return {}
+    obj["status"] = "cleared"
+    obj["clearedAtEvent"] = "Departed"
+    save(obj)
+    return {"trigger_event": {"eventType": "Cleared",
+                              "payload": {"by": obj["@id"]}}}
+
+hook agentId.onEvent: python
+def run(obj, params, save, load, delete):
+    ev = params.get("eventType")
+    if ev not in ("Accepted", "Departed", "Arrived", "Delivered"):
+        return {}
+    ship = load("urn:dev:ac:shipment:074-8811")
+    if not ship:
+        return {}
+    charge = (int(obj.get("ratePerKg", 0) * ship.get("grossWeight", 0) * 100)) / 100.0
+    obj["cost"] = obj.get("cost", 0) + charge
+    obj["events"] = obj.get("events", 0) + 1
+    obj["lastEvent"] = ev
+    save(obj)
+    return {"charged": charge, "cost": obj["cost"]}
+
+hook ledgerId.onEvent: python
+def run(obj, params, save, load, delete):
+    entries = obj.get("entries", [])
+    body = params.get("payload", {})
+    entries.append({"event": params.get("eventType"),
+                    "at": body.get("at"),
+                    "reason": body.get("reason"),
+                    "by": body.get("by"),
+                    "from": body.get("from"),
+                    "to": body.get("to")})
+    obj["entries"] = entries
+    save(obj)
+    return {"recorded": len(entries)}
+
+hook watchdogId.onTick: python
+def run(obj, params, save, load, delete):
+    if obj.get("fired"):
+        return {}
+    if obj.get("startedAt") is None:
+        obj["startedAt"] = "watching"
+        save(obj)
+        return {}
+    obj["ticks"] = obj.get("ticks", 0) + 1
+    save(obj)
+    ship = load("urn:dev:ac:shipment:074-8811")
+    if ship and ship.get("step") != "departed" and obj["ticks"] >= obj.get("windowTicks", 10):
+        obj["fired"] = True
+        save(obj)
+        return {"trigger_event": {"eventType": "SLABreach",
+                                  "payload": {"shipment": ship["@id"],
+                                              "reason": "no departure after " + str(obj["ticks"]) + " ticks"}}}
+    return {}
+
+subscribe shipmentId.onEvent = Tendered
+subscribe shipmentId.onEvent = Accepted
+subscribe shipmentId.onEvent = Departed
+subscribe shipmentId.onEvent = Arrived
+subscribe shipmentId.onEvent = Delivered
+subscribe shipmentId.onEvent = Cleared
+subscribe shipmentId.onEvent = TempExcursion
+subscribe shipmentId.onEvent = SLABreach
+
+subscribe customsId.onEvent = Departed
+
+subscribe agentId.onEvent = Accepted
+subscribe agentId.onEvent = Departed
+subscribe agentId.onEvent = Arrived
+subscribe agentId.onEvent = Delivered
+
+subscribe ledgerId.onEvent = Tendered
+subscribe ledgerId.onEvent = Accepted
+subscribe ledgerId.onEvent = Departed
+subscribe ledgerId.onEvent = Arrived
+subscribe ledgerId.onEvent = Delivered
+subscribe ledgerId.onEvent = Cleared
+subscribe ledgerId.onEvent = TempExcursion
+subscribe ledgerId.onEvent = SLABreach
+subscribe ledgerId.onEvent = Alert

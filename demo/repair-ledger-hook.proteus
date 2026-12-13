@@ -1,0 +1,13 @@
+// Repairs only the ledger hook - no create, so nothing is reset.
+define ledgerId = "urn:dev:demo:ledger"
+
+hook ledgerId.onEvent: python
+def run(obj, params, save, load, delete):
+    entries = obj.get("entries", [])
+    body = params.get("payload", {})
+    entries.append({"event": params.get("eventType"),
+                    "from": body.get("from"),
+                    "to": body.get("to")})
+    obj["entries"] = entries
+    save(obj)
+    return {"recorded": len(entries)}

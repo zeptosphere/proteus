@@ -1,0 +1,58 @@
+// Application objects for a small shipment example.
+// Deploy with:  node proteus.js app.proteus http://127.0.0.1:5012 --key=dev-key-123
+
+define shipmentId = "urn:dev:demo:shipment:8811"
+define carrierId  = "urn:dev:demo:carrier:klm"
+define ledgerId   = "urn:dev:demo:ledger"
+
+create shipmentId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Shipment",
+  "title": "AWB 074-8811 2233",
+  "grossWeight": 412,
+  "status": "booked"
+}
+
+create carrierId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Carrier",
+  "title": "KLM Cargo",
+  "iata": "KL"
+}
+
+// The ledger's Python hook records every Movement event; it saves, so it writes.
+// (A hook body runs until the next instruction keyword - keep comments above the
+// hook line, never after it, or they end up inside the previous hook's code.)
+create ledgerId {
+  "@context": "https://sodea.org/context/dev",
+  "@type": "Ledger",
+  "title": "Movement ledger",
+  "entries": []
+}
+
+link shipmentId.carriedBy -> carrierId
+
+hook shipmentId.markStatus: js
+(obj, params) => {
+  const when = params.at || new Date().toISOString();
+  const updated = { ...obj, status: params.to || obj.status, statusChangedAt: when };
+  return { status: updated.status, when, updatedObject: updated };
+}
+
+hook ledgerId.onEvent: python
+def run(obj, params, save, load, delete):
+    entries = obj.get("entries", [])
+    body = params.get("payload", {})
+    entries.append({"event": params.get("eventType"),
+                    "from": body.get("from"),
+                    "to": body.get("to")})
+    obj["entries"] = entries
+    save(obj)
+    return {"recorded": len(entries)}
+
+subscribe ledgerId.onEvent = Movement
+
+emit shipmentId.event = Movement with {
+  "from": "AMS",
+  "to": "JFK"
+}

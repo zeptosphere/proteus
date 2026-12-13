@@ -1,0 +1,20 @@
+// A deliberately failing deployment, to see what an interrupted run leaves behind.
+namespace urn:dev:test:run
+
+key aId = "obj-a"
+key bId = "obj-b"
+
+ensure aId {
+  "@type": "RunProbe",
+  "title": "A — written before the failure"
+}
+
+hook aId.onTick: python
+def run(obj, params, save, load, delete):
+  not_a_function = 1
+return {}
+
+ensure bId {
+  "@type": "RunProbe",
+  "title": "B — never reached"
+}

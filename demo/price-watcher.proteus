@@ -1,0 +1,70 @@
+// Disposable price watcher in a test namespace.
+// Purpose: prove that Proteus can redeploy an object in place, keeping its identity,
+// its observations and the links other objects hold to it.
+//
+//   node proteus.js demo/price-watcher.proteus http://127.0.0.1:5010 --key=dev-key-123
+//   node proteus.js demo/price-watcher.proteus http://127.0.0.1:5010 --key=dev-key-123 --dry-run
+
+namespace urn:dev:test:pw
+
+// Stable script keys: the object's identity is derived from the key, never from a
+// fresh id, so a redeploy lands on the same object.
+key watcherId = "price-watcher"
+key linkId    = "watcher-link"
+
+// `ensure` declares only the fields this script owns. Anything else already on the
+// object - observations, series, hooks from another deploy - is left alone.
+ensure watcherId {
+  "@type": "PriceWatcher",
+  "measures": "wholesale-price",
+  "source": "wholesale-test",
+  "interval": "6s",
+  "observations": { "$keep": [] },
+  "series": { "$keep": [] },
+  "_private": { "schedule": { "interval": "6s" } }
+}
+
+hook watcherId.onTick: python
+def run(obj, params, save, load, delete):
+    obs = obj.get("observations", [])
+    n = len(obs) + 1
+    if obj.get("measures") == "retail-price":
+        base = 12.4
+        step = 0.37
+    else:
+        base = 9.1
+        step = 0.21
+    price = int((base + n * step) * 100) / 100
+    obs.append({"n": n,
+                "measures": obj.get("measures"),
+                "source": obj.get("source"),
+                "price": price,
+                "at": str(datetime_now())})
+    obj["observations"] = obs
+    save(obj)
+    return {"n": n}
+
+hook watcherId.onUpdate: python
+def run(obj, params, save, load, delete):
+    series = obj.get("series", [])
+    current = obj.get("measures")
+    count = len(obj.get("observations", []))
+    if not series:
+        obj["series"] = [{"measures": current, "fromObservation": 0}]
+        save(obj)
+        return {}
+    if series[-1].get("measures") != current:
+        series[-1]["untilObservation"] = count
+        series.append({"measures": current,
+                       "fromObservation": count,
+                       "note": "different quantity: not comparable with the series before this point"})
+        obj["series"] = series
+        save(obj)
+    return {}
+
+ensure linkId {
+  "@type": "WatchLink",
+  "title": "Points at the price watcher"
+}
+
+link linkId.watches -> watcherId

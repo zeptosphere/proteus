@@ -1,0 +1,7 @@
+// Change an object that already exists, without resetting it.
+define shipmentId = "urn:dev:demo:shipment:8811"
+
+update shipmentId {
+  "tags": { "$add": ["priority"] },
+  "status": { "$set": "loaded" }
+}
