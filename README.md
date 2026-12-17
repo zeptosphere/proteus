@@ -31,5 +31,5 @@ are in [PROTEUS.md](PROTEUS.md).
 
 ## Where it came from
 
-Built inside `zs1/tools/proteus`, and released here so that the Quickstart and the Library can depend on
+Built for Zeptosphere, and released here so that the Quickstart and the Library can depend on
 a version rather than on a copy. The earlier repository `zeptosphere/provisioning` held one copy of it.
