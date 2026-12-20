@@ -1,3 +1,10 @@
+> **Retired — 20 December 2026.**
+>
+> Proteus is no longer maintained. The Quickstart and the Library now provision with plain JSON
+> applied by standard-library Python (`starter-space/provision.py` in Quickstart, `tools/provision.py`
+> in the Library). No new environment should use Proteus. This repository is kept read-only for
+> history; `v1.0.0` is the final release.
+
 # Proteus
 
 Proteus deploys a script into an entity space: it creates and merges objects, their classes, their
